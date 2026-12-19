@@ -1,1 +1,45 @@
+Create Directories
+  LAB=/srv/magnolia-lab
+  sudo mkdir -p "$LAB"/{it/{runbooks,archive},hr/onboarding,finance/reports,operations/shift-notes}
 
+Create Department Files
+  printf '%s\n' 'Check disk usage and recent service logs.' | sudo tee "$LAB/it/runbooks/daily-check.txt" >/dev/null
+  sudo touch "$LAB"/{hr/onboarding/checklist.txt,finance/reports/monthly.txt,operations/shift-notes/handoff.txt}
+
+Copy & Move Directories
+  backup="runbooks-$(date +%F)"
+  sudo cp -a -- "$LAB/it/runbooks" "$LAB/it/$backup"
+  sudo mv -i -- "$LAB/it/$backup" "$LAB/it/archive/"
+  sudo diff -r -- "$LAB/it/runbooks" "$LAB/it/archive/$backup"
+  sudo find "$LAB" -maxdepth 4 -print
+
+Create Departmental Groups
+  sudo groupadd lab_it
+  sudo groupadd lab_hr
+  sudo groupadd lab_finance
+  sudo groupadd lab_ops
+
+Employee Onboarding
+  sudo useradd -m -s /bin/bash -g lab_it lab_maya
+  sudo useradd -m -s /bin/bash -g lab_hr lab_jordan
+  sudo passwd lab_maya
+
+Modify Employee Access
+  sudo usermod -c "Maya Reed - IT" -aG lab_ops lab_maya
+  id lab_maya
+  sudo gpasswd -d lab_maya, lab_ops
+  id lab_maya
+
+Directory Permissions
+  sudo chown root:lab_it "$LAB/it"
+  sudo chown root:lab_hr "$LAB/hr"
+  sudo chown root:lab_finance "$LAB/finance"
+  sudo chown root:lab_ops "$LAB/operations"
+  sudo chmod 2770 "$LAB"/{it,hr,finance,operations}
+
+Validate Access
+  sudo -u lab_maya -- cat "$LAB/it/runbooks/daily-check.txt"
+  sudo -u lab_jordan -- ls "$LAB/it"
+  
+  
+  
